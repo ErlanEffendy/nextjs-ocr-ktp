@@ -1,53 +1,48 @@
-export interface OTPFieldDetail {
-  text: string;
+export interface FieldDetail {
+  value: string;
   confidence: number;
-  bbox: number[];
+  bbox?: number[];
 }
 
-export interface KTPData {
-  province_city: string;
-  nik: string;
-  birth: string;
-  name: string;
-  religion: string;
-  gender: string;
-  marital_status: string;
-  job: string;
-  citizenship: string;
-  blood_type: string;
-  created_date: string;
-  subdistrict: string;
-  address: string;
-  occur_until: string;
-  created_at: string;
-  district: string;
-  processing_time: string;
+export interface FieldsData {
+  nik: FieldDetail;
+  name: FieldDetail;
+  gender: FieldDetail;
+  address: FieldDetail;
+  rt_rw: FieldDetail;
+  village: FieldDetail;
+  district: FieldDetail;
+  religion: FieldDetail;
+  marital_status: FieldDetail;
+  occupation: FieldDetail;
+  citizenship: FieldDetail;
+  province: FieldDetail;
+  city: FieldDetail;
+  place_of_birth: FieldDetail;
+  date_of_birth: FieldDetail;
+  blood_type?: FieldDetail;
+  expiry_date?: FieldDetail;
 }
 
-export interface KTPDetails {
-  province_city: OTPFieldDetail;
-  nik: OTPFieldDetail;
-  birth: OTPFieldDetail;
-  name: OTPFieldDetail;
-  religion: OTPFieldDetail;
-  gender: OTPFieldDetail;
-  marital_status: OTPFieldDetail;
-  job: OTPFieldDetail;
-  citizenship: OTPFieldDetail;
-  blood_type: OTPFieldDetail;
-  created_date: OTPFieldDetail;
-  subdistrict: OTPFieldDetail;
-  address: OTPFieldDetail;
-  occur_until: OTPFieldDetail;
-  created_at: OTPFieldDetail;
-  district: OTPFieldDetail;
-  processing_time: OTPFieldDetail;
+export interface ValidationError {
+  valid: boolean;
+  error?: string;
+}
+
+export interface ValidationData {
+  [key: string]: ValidationError;
+}
+
+export interface PerformanceMetrics {
+  total_time: number;
+  preprocessing_time: number;
+  ocr_inference_time: number;
+  extraction_time: number;
 }
 
 export interface OCRResponse {
-  status: string;
-  filename: string;
-  filepath: string;
-  data: KTPData;
-  details: KTPDetails;
+  fields: FieldsData;
+  validation: ValidationData;
+  confidence_score: number;
+  performance: PerformanceMetrics;
 }
