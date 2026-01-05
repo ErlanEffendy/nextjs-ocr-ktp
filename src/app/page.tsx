@@ -13,6 +13,7 @@ export default function Home() {
   const [isUploading, setIsUploading] = React.useState(false)
   const [data, setData] = React.useState<OCRResponse | null>(null)
   const [error, setError] = React.useState<string | null>(null)
+  const [docType, setDocType] = React.useState<"ktp" | "npwp">("ktp")
 
   const handleFileSelect = async (selectedFile: File) => {
     setFile(selectedFile)
@@ -21,7 +22,10 @@ export default function Home() {
     setIsUploading(true)
 
     try {
-      const result = await api.extractKTP(selectedFile)
+      const result = docType === "ktp"
+        ? await api.extractKTP(selectedFile)
+        : await api.extractNPWP(selectedFile)
+
       setData(result)
     } catch (err) {
       console.error(err)
@@ -60,6 +64,56 @@ export default function Home() {
         </p>
 
       </motion.div>
+
+      {/* Document Type Selector */}
+      {/* Document Type Selector */}
+      <AnimatePresence>
+        {!data && (
+          <motion.div
+            key="doc-selector"
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -10 }}
+            transition={{ delay: 0.1 }}
+            className="mb-8"
+          >
+            <div className="inline-flex items-center p-1 rounded-full bg-muted/50 border border-border">
+              <button
+                onClick={() => setDocType("ktp")}
+                className={`
+              relative flex items-center gap-2 px-6 py-2 rounded-full text-sm font-medium transition-all duration-300
+              ${docType === "ktp" ? "bg-background text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}
+            `}
+              >
+                {docType === "ktp" && (
+                  <motion.div
+                    layoutId="active-pill"
+                    className="absolute inset-0 bg-background rounded-full shadow-sm ring-1 ring-border z-[-1]"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">KTP</span>
+              </button>
+              <button
+                onClick={() => setDocType("npwp")}
+                className={`
+              relative flex items-center gap-2 px-6 py-2 rounded-full text-sm font-medium transition-all duration-300
+              ${docType === "npwp" ? "bg-background text-foreground shadow-sm ring-1 ring-border" : "text-muted-foreground hover:text-foreground"}
+            `}
+              >
+                {docType === "npwp" && (
+                  <motion.div
+                    layoutId="active-pill"
+                    className="absolute inset-0 bg-background rounded-full shadow-sm ring-1 ring-border z-[-1]"
+                    transition={{ type: "spring", stiffness: 300, damping: 30 }}
+                  />
+                )}
+                <span className="relative z-10">NPWP</span>
+              </button>
+            </div>
+          </motion.div>
+        )}
+      </AnimatePresence>
 
       {/* Main Content Area */}
       <div className="w-full max-w-5xl space-y-8">
@@ -112,7 +166,7 @@ export default function Home() {
         {/* Results View */}
         {data && (
           <div className="relative">
-            <ResultsView data={data} />
+            <ResultsView data={data} docType={docType} />
             <div className="flex justify-center mt-8">
               <button
                 onClick={reset}

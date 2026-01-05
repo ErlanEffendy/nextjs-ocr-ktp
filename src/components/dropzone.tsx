@@ -89,7 +89,7 @@ export function Dropzone({ onFileSelect, isUploading = false }: DropzoneProps) {
             </div>
             <div className="space-y-1">
               <p className="text-lg font-medium">
-                {isDragActive ? "Drop your KTP here" : "Drag & drop your KTP"}
+                {isDragActive ? "Drop your Image here" : "Drag & drop your Image"}
               </p>
               <p className="text-sm text-muted-foreground">
                 or click to browse (JPG, PNG)

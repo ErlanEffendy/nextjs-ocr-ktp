@@ -24,6 +24,16 @@ export interface FieldsData {
   expiry_date?: FieldDetail;
 }
 
+export interface NPWPFieldsData {
+  npwp_number: FieldDetail;
+  taxpayer_name: FieldDetail;
+  address: FieldDetail;
+  city: FieldDetail;
+  province: FieldDetail;
+  kpp: FieldDetail;
+  registration_date: FieldDetail;
+}
+
 export interface ValidationError {
   valid: boolean;
   error?: string;
@@ -38,10 +48,11 @@ export interface PerformanceMetrics {
   preprocessing_time: number;
   ocr_inference_time: number;
   extraction_time: number;
+  model_used?: string;
 }
 
 export interface OCRResponse {
-  fields: FieldsData;
+  fields: FieldsData | NPWPFieldsData;
   validation: ValidationData;
   confidence_score: number;
   performance: PerformanceMetrics;

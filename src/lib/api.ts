@@ -27,4 +27,27 @@ export const api = {
       throw error;
     }
   },
+
+  extractNPWP: async (file: File): Promise<OCRResponse> => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    try {
+      const response = await axios.post<OCRResponse>(
+        `${API_URL}/extract-npwp`,
+        formData,
+        {
+          headers: {
+            "Content-Type": "multipart/form-data",
+          },
+        }
+      );
+      return response.data;
+    } catch (error) {
+      if (axios.isAxiosError(error)) {
+        throw new Error(error.response?.data?.message || "Failed to extract NPWP data");
+      }
+      throw error;
+    }
+  },
 };

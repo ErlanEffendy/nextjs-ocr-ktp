@@ -6,42 +6,58 @@ import { motion } from "framer-motion"
 
 interface ResultsViewProps {
   data: OCRResponse
+  docType: "ktp" | "npwp"
 }
 
 // Helper to format keys for display (e.g., "province_city" -> "Province/City")
 const formatLabel = (key: string) => {
+  const acronyms = ["npwp", "kpp", "rt", "rw", "nik", "id"]
   return key
     .split("_")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
+    .map((word) =>
+      acronyms.includes(word.toLowerCase())
+        ? word.toUpperCase()
+        : word.charAt(0).toUpperCase() + word.slice(1)
+    )
     .join(" ")
 }
 
-export function ResultsView({ data }: ResultsViewProps) {
+export function ResultsView({ data, docType }: ResultsViewProps) {
   const fields = data.fields
   const validation = data.validation
   const confidenceScore = data.confidence_score
   const performance = data.performance
 
   // Define the order to show fields
-  const fieldsToDisplay: (keyof FieldsData)[] = [
-    "nik",
-    "name",
-    "place_of_birth",
-    "date_of_birth",
-    "gender",
-    "religion",
-    "marital_status",
-    "occupation",
-    "address",
-    "rt_rw",
-    "village",
-    "district",
-    "province",
-    "city",
-    "citizenship",
-    "blood_type",
-    "expiry_date",
-  ]
+  const fieldsToDisplay = docType === "npwp"
+    ? [
+      "npwp_number",
+      "taxpayer_name",
+      "address",
+      "city",
+      "province",
+      "kpp",
+      "registration_date",
+    ]
+    : [
+      "nik",
+      "name",
+      "place_of_birth",
+      "date_of_birth",
+      "gender",
+      "religion",
+      "marital_status",
+      "occupation",
+      "address",
+      "rt_rw",
+      "village",
+      "district",
+      "province",
+      "city",
+      "citizenship",
+      "blood_type",
+      "expiry_date",
+    ];
 
   return (
     <motion.div
@@ -65,6 +81,7 @@ export function ResultsView({ data }: ResultsViewProps) {
         <CardContent className="p-6">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             {fieldsToDisplay.map((key) => {
+              // @ts-expect-error - we know the key exists based on the isNPWP check
               const field = fields[key]
               const valid = validation[key]?.valid
               const error = validation[key]?.error
